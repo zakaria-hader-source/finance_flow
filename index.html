@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Flow — CIS382 Group 20</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="js/auth.js" defer></script>
+  <script src="js/transactions.js" defer></script>
+  <script src="js/budgets.js" defer></script>
+</head>
+<body>
+  <!-- ========================================================= -->
+  <!-- AUTH VIEW: LOGIN & REGISTER (Owner: Zakaria — js/auth.js) -->
+  <!-- ========================================================= -->
+  <div class="auth-page" id="auth-view">
+    <div class="auth-box panel">
+      <div class="brand auth-brand">
+        <span class="brand-mark">F</span>
+        <span>Finance Flow</span>
+      </div>
+      <p class="eyebrow">CIS382 Cloud Computing · Group 20 · Milestone 3</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication">
+        <button class="auth-tab active" id="tab-login" type="button" role="tab" aria-selected="true">Sign In</button>
+        <button class="auth-tab" id="tab-register" type="button" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <p class="guard-notice hidden" id="guard-notice" role="status"></p>
+
+      <!-- Login Form -->
+      <form id="login-form" class="stack" novalidate>
+        <div>
+          <h1 class="auth-heading">Welcome back</h1>
+          <p class="muted-text">Sign in with your Finance Flow account.</p>
+        </div>
+        <div>
+          <label class="field-label" for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div>
+          <label class="field-label" for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        </div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="button button-primary full-width" id="login-submit" type="submit">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="stack hidden" novalidate>
+        <div>
+          <h1 class="auth-heading">Create an account</h1>
+          <p class="muted-text">Register to store your data in the SQL database.</p>
+        </div>
+        <div>
+          <label class="field-label" for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" maxlength="100" autocomplete="name" placeholder="e.g. Zakaria Khaled Hader" required>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label" for="reg-email">Email</label>
+            <input id="reg-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div>
+            <label class="field-label" for="reg-phone">Phone (optional)</label>
+            <input id="reg-phone" type="tel" autocomplete="tel" placeholder="+962 79 ...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label" for="reg-password">Password</label>
+            <input id="reg-password" type="password" minlength="6" autocomplete="new-password" placeholder="Min. 6 chars" required>
+          </div>
+          <div>
+            <label class="field-label" for="reg-confirm">Confirm Password</label>
+            <input id="reg-confirm" type="password" minlength="6" autocomplete="new-password" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <p class="form-error" id="register-error" role="alert"></p>
+        <button class="button button-primary full-width" id="register-submit" type="submit">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        <small class="muted-text">CIS382_Fall2026_Group20_Project</small>
+        <button class="icon-button small-icon" id="auth-theme-toggle" type="button" title="Switch theme">☀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PROTECTED APPLICATION SHELL (Guarded by js/auth.js)       -->
+  <!-- ========================================================= -->
+  <div class="app-shell hidden" id="app-view">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" data-page="dashboard">
+        <span class="brand-mark">F</span>
+        <span>Finance Flow</span>
+      </a>
+
+      <p class="nav-label">Workspace</p>
+      <nav class="navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard"><span>⌂</span> Dashboard</a>
+        <a class="nav-link" href="#transactions" data-page="transactions"><span>↔</span> Transactions</a>
+        <a class="nav-link" href="#categories" data-page="categories"><span>⊞</span> Categories</a>
+        <a class="nav-link" href="#budgets" data-page="budgets"><span>▤</span> Budgets</a>
+        <a class="nav-link" href="#reports" data-page="reports"><span>◫</span> Reports</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="db-badge"><span class="status-dot"></span><span>Live SQL + Auth Active</span></div>
+        <div class="profile">
+          <span class="avatar" id="user-avatar">U</span>
+          <div class="profile-meta">
+            <strong id="user-name">Loading...</strong>
+            <small id="user-email">user@financeflow.app</small>
+          </div>
+        </div>
+        <button class="button button-secondary full-width" id="logout-btn" type="button">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="today-label"></p>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="theme-toggle" type="button" title="Switch theme">☀</button>
+          <button class="button button-primary" id="quick-add-btn" type="button">＋ Add Transaction</button>
+        </div>
+      </header>
+
+      <!-- ===================================================== -->
+      <!-- VIEW 1: DASHBOARD (Owner: Mohamad — js/transactions.js)-->
+      <!-- ===================================================== -->
+      <section class="page-section" id="page-dashboard">
+        <div class="stats-grid">
+          <article class="stat-card balance-card">
+            <span class="stat-label">Net Balance</span>
+            <p class="stat-value" id="total-balance">$0.00</p>
+            <small class="muted-text">Total Income − Total Expenses</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Total Income</span>
+            <p class="stat-value text-green" id="total-income">$0.00</p>
+            <small class="muted-text">Live SQL sum (Calc Form #1)</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Total Expenses</span>
+            <p class="stat-value text-red" id="total-expenses">$0.00</p>
+            <small class="muted-text">Live SQL sum (Calc Form #1)</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Transactions</span>
+            <p class="stat-value" id="tx-count">0</p>
+            <small class="muted-text">Recorded SQL entries</small>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="section-heading">
+              <h2>Category Breakdown</h2>
+              <span class="pill">Calculation Form #1</span>
+            </div>
+            <div id="category-chart" class="empty-box">
+              Connected to <code>/api/transactions</code>. Mohamad's Phase 2 module renders live category totals &amp; percentage shares here.
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="section-heading">
+              <h2>Recent Transactions</h2>
+              <a class="link-btn" href="#transactions" data-page="transactions">Open Transactions →</a>
+            </div>
+            <div id="recent-list" class="empty-box">
+              No transactions recorded yet for your account.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- VIEW 2: TRANSACTIONS (Owner: Mohamad)                 -->
+      <!-- ===================================================== -->
+      <section class="page-section hidden" id="page-transactions">
+        <div class="two-col tx-layout">
+          <article class="panel">
+            <h2 id="tx-form-title">Add Transaction</h2>
+            <form id="tx-form" class="stack" novalidate>
+              <input id="tx-id" type="hidden">
+              <div>
+                <label class="field-label" for="tx-desc">Description</label>
+                <input id="tx-desc" type="text" maxlength="200" placeholder="e.g. Weekly groceries" required>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="field-label" for="tx-amount">Amount ($)</label>
+                  <input id="tx-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+                </div>
+                <div>
+                  <label class="field-label" for="tx-type">Type</label>
+                  <select id="tx-type">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="field-label" for="tx-category">Category</label>
+                  <select id="tx-category"></select>
+                </div>
+                <div>
+                  <label class="field-label" for="tx-date">Date</label>
+                  <input id="tx-date" type="date" required>
+                </div>
+              </div>
+              <p class="form-error" id="tx-error"></p>
+              <button class="button button-primary full-width" id="tx-submit" type="submit">Add Transaction</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="section-heading">
+              <h2>All Transactions</h2>
+              <span class="pill" id="tx-module-status">Owner: Mohamad</span>
+            </div>
+            <div id="tx-list" class="empty-box">
+              Wired to <code>GET /api/transactions</code>. Ready for Mohamad's CRUD implementation in <code>routes/transactions.py</code> &amp; <code>js/transactions.js</code>.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- VIEW 3: CATEGORIES (Owner: Mohamad)                   -->
+      <!-- ===================================================== -->
+      <section class="page-section hidden" id="page-categories">
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Categories (Live from SQL)</h2>
+            <span class="pill" id="cat-count">0 loaded</span>
+          </div>
+          <p class="muted-text">Default categories are seeded automatically by <code>db.py</code>. Mohamad adds custom category creation &amp; deletion here in Phase 2.</p>
+          <div class="cat-grid" id="categories-list"></div>
+        </article>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- VIEW 4: BUDGETS (Owner: Omar — js/budgets.js)         -->
+      <!-- ===================================================== -->
+      <section class="page-section hidden" id="page-budgets">
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Monthly Budgets</h2>
+            <span class="pill">Calculation Form #2 · Owner: Omar</span>
+          </div>
+          <form id="budget-form" class="budget-form" novalidate>
+            <div>
+              <label class="field-label" for="budget-category">Expense Category</label>
+              <select id="budget-category"></select>
+            </div>
+            <div>
+              <label class="field-label" for="budget-limit">Monthly Limit ($)</label>
+              <input id="budget-limit" type="number" min="1" step="0.01" placeholder="e.g. 500" required>
+            </div>
+            <button class="button button-primary" type="submit">Save Budget</button>
+          </form>
+          <div id="budget-list" class="empty-box spacer-top">
+            Wired to <code>GET /api/budgets</code>. Ready for Omar's Spent vs. Remaining, usage %, and over-budget alerts in <code>routes/budgets.py</code> &amp; <code>js/budgets.js</code>.
+          </div>
+        </article>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- VIEW 5: REPORTS & SEARCH/FILTER (Owner: Omar)         -->
+      <!-- ===================================================== -->
+      <section class="page-section hidden" id="page-reports">
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Search, Filter &amp; Monthly Reports</h2>
+            <span class="pill">Calculation Form #2 · Owner: Omar</span>
+          </div>
+          <div id="reports-container" class="empty-box">
+            Wired to <code>GET /api/reports/monthly</code>. Ready for Omar's date/category/amount filters and filtered report totals in <code>routes/budgets.py</code> &amp; <code>js/budgets.js</code>.
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>Finance Flow · <code>CIS382_Fall2026_Group20_Project</code></span>
+        <span>Milestone 3 Foundation-First Architecture</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
