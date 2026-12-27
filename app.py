@@ -14,6 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, jsonify, send_from_directory
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from db import init_db, is_postgres
 from routes.auth import auth_bp
@@ -26,6 +27,8 @@ load_dotenv(BASE_DIR / ".env")
 
 def create_app() -> Flask:
     app = Flask(__name__, static_folder=str(BASE_DIR), static_url_path="")
+    # Trust X-Forwarded-Proto/For headers behind AWS App Runner / Elastic Beanstalk HTTPS proxy
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     # Session & security settings (override SECRET_KEY in cloud environment variables)
     app.secret_key = os.environ.get("SECRET_KEY", "cis382-group20-dev-secret-change-in-cloud")
@@ -60,6 +63,7 @@ def create_app() -> Flask:
 
 
 app = create_app()
+application = app  # AWS Elastic Beanstalk WSGI alias
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

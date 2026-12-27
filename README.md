@@ -81,12 +81,23 @@ Once Mohamad and Omar push their branches, Zakaria merges them into `main`, depl
 
 ---
 
-## Cloud Deployment Checklist (Microsoft Azure — Within $200 Student Credit)
-1. Provision **Azure Database for PostgreSQL (Flexible Server — Burstable B1ms)** (~$12–$15/mo) and enable SSL.
-2. Provision **Azure App Service (Python 3.12 — Basic B1)** (~$13/mo) connected to this GitHub repository.
-3. Configure Azure App Service **Environment Variables**:
-   - `DATABASE_URL` = `postgresql://<user>:<password>@<server>.postgres.database.azure.com:5432/postgres?sslmode=require`
-   - `SECRET_KEY` = `<long random 64-char hex string>`
-   - `FLASK_ENV` = `production`
-4. Set Azure Startup Command: `gunicorn --bind=0.0.0.0 --timeout 600 app:app` (also defined in `Procfile`).
-5. Verify `https://<your-app>.azurewebsites.net/api/health` returns `"database": "postgresql"`.
+## Cloud Deployment Checklist (AWS App Runner + Amazon RDS PostgreSQL)
+1. **Database — Amazon RDS for PostgreSQL (Free Tier `db.t3.micro` / `db.t4g.micro`):**
+   - Create a PostgreSQL database in AWS RDS (Standard create -> Free tier -> Public access: **Yes** -> create/allow inbound PostgreSQL TCP port `5432` in the DB Security Group).
+   - Copy the RDS Endpoint and build your connection string:
+     `DATABASE_URL=postgresql://postgres:<YOUR_PASSWORD>@<RDS_ENDPOINT>:5432/postgres?sslmode=require`
+2. **Web App — AWS App Runner (Connected to GitHub):**
+   - Open **AWS App Runner -> Create service -> Source code repository -> GitHub**.
+   - Connect `zakaria-hader-source/finance_flow`, branch **`main`**, deployment trigger **Automatic**.
+   - Under **Build settings**, choose **Use a configuration file** (AWS automatically reads `apprunner.yaml` from the repo root).
+   - Under **Configure service -> Environment variables**, add:
+     - `DATABASE_URL` = your Amazon RDS PostgreSQL URI above *(or omit initially to test with local SQLite first)*
+     - `SECRET_KEY` = any long random string (32+ characters)
+     - `FLASK_ENV` = `production`
+   - Under **Health check**, set Protocol **HTTP** and Path **`/api/health`**.
+   - Click **Create & deploy** (~3–5 minutes).
+3. **Verify Live HTTPS Deployment:**
+   - Open `https://<your-service>.awsapprunner.com/api/health` and confirm `"status": "ok"` and `"database": "postgresql"`.
+   - Open the root HTTPS URL, register an account, and test Transactions (Calc Form #1) + Budgets & Reports (Calc Form #2).
+
+*(Alternative: For **AWS Elastic Beanstalk**, upload `Group20_Development_Implementation.zip` or connect GitHub using the Python 3.11+ platform — `Procfile` and `application = app` in `app.py` are already pre-configured.)*
