@@ -168,6 +168,25 @@ def init_db() -> None:
                 (None, name, cat_type, True),
             )
 
+    # Seed one default Admin account if no admin exists yet (FR-02, FR-14)
+    has_admin = query_one("SELECT user_id FROM users WHERE role = %s", ("admin",))
+    if not has_admin:
+        from werkzeug.security import generate_password_hash
+        admin_email = os.environ.get("DEFAULT_ADMIN_EMAIL", "admin@financeflow.app").strip().lower()
+        admin_pwd = os.environ.get("DEFAULT_ADMIN_PASSWORD", "admin1234")
+        exists_email = query_one("SELECT user_id FROM users WHERE LOWER(email) = %s", (admin_email,))
+        if not exists_email:
+            execute(
+                "INSERT INTO users (full_name, email, password_hash, phone, role) VALUES (%s, %s, %s, %s, %s)",
+                (
+                    "System Administrator",
+                    admin_email,
+                    generate_password_hash(admin_pwd, method="pbkdf2:sha256"),
+                    "+962 79 000 0001",
+                    "admin",
+                ),
+            )
+
 
 if __name__ == "__main__":
     init_db()

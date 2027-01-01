@@ -8,6 +8,7 @@
   <script src="js/auth.js" defer></script>
   <script src="js/transactions.js" defer></script>
   <script src="js/budgets.js" defer></script>
+  <script src="js/admin_profile.js" defer></script>
 </head>
 <body>
   <!-- ========================================================= -->
@@ -19,7 +20,7 @@
         <span class="brand-mark">F</span>
         <span>Finance Flow</span>
       </div>
-      <p class="eyebrow">CIS382 Cloud Computing · Group 20 · Milestone 3</p>
+      <p class="eyebrow">CIS382 Cloud Computing · Group 20 · Final Release</p>
 
       <div class="auth-tabs" role="tablist" aria-label="Authentication">
         <button class="auth-tab active" id="tab-login" type="button" role="tab" aria-selected="true">Sign In</button>
@@ -104,6 +105,12 @@
         <a class="nav-link" href="#categories" data-page="categories"><span>⊞</span> Categories</a>
         <a class="nav-link" href="#budgets" data-page="budgets"><span>▤</span> Budgets</a>
         <a class="nav-link" href="#reports" data-page="reports"><span>◫</span> Reports</a>
+      </nav>
+
+      <p class="nav-label">Account</p>
+      <nav class="navigation">
+        <a class="nav-link" href="#profile" data-page="profile"><span>◉</span> Profile &amp; Security</a>
+        <a class="nav-link hidden" href="#admin" data-page="admin" id="nav-admin-link"><span>⚙</span> Admin Panel</a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -289,9 +296,159 @@
         </article>
       </section>
 
+      <!-- ===================================================== -->
+      <!-- VIEW 6: PROFILE & SECURITY (FR-12)                    -->
+      <!-- ===================================================== -->
+      <section class="page-section hidden" id="page-profile">
+        <div class="two-col">
+          <article class="panel">
+            <div class="section-heading">
+              <h2>Edit Profile</h2>
+              <span class="pill" id="profile-role-badge">User</span>
+            </div>
+            <form id="profile-form" class="stack" novalidate>
+              <div>
+                <label class="field-label" for="prof-name">Full Name</label>
+                <input id="prof-name" type="text" maxlength="100" required>
+              </div>
+              <div>
+                <label class="field-label" for="prof-email">Email Address</label>
+                <input id="prof-email" type="email" maxlength="150" required>
+              </div>
+              <div>
+                <label class="field-label" for="prof-phone">Phone Number</label>
+                <input id="prof-phone" type="tel" maxlength="30" placeholder="+962 79 ...">
+              </div>
+              <div>
+                <label class="field-label" for="prof-created">Member Since</label>
+                <input id="prof-created" type="text" disabled>
+              </div>
+              <p class="form-error" id="profile-error" role="alert"></p>
+              <button class="button button-primary full-width" id="profile-submit" type="submit">Save Profile Changes</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="section-heading">
+              <h2>Change Password</h2>
+              <span class="pill">PBKDF2-SHA256</span>
+            </div>
+            <form id="password-form" class="stack" novalidate>
+              <div>
+                <label class="field-label" for="pwd-current">Current Password</label>
+                <input id="pwd-current" type="password" autocomplete="current-password" required>
+              </div>
+              <div>
+                <label class="field-label" for="pwd-new">New Password</label>
+                <input id="pwd-new" type="password" minlength="6" autocomplete="new-password" placeholder="Min. 6 characters" required>
+              </div>
+              <div>
+                <label class="field-label" for="pwd-confirm">Confirm New Password</label>
+                <input id="pwd-confirm" type="password" minlength="6" autocomplete="new-password" required>
+              </div>
+              <p class="form-error" id="password-error" role="alert"></p>
+              <button class="button button-secondary full-width" id="password-submit" type="submit">Update Password</button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- VIEW 7: ADMIN PANEL (FR-02, FR-14, RBAC)              -->
+      <!-- ===================================================== -->
+      <section class="page-section hidden" id="page-admin">
+        <div class="stats-grid">
+          <article class="stat-card balance-card">
+            <span class="stat-label">Registered Users</span>
+            <p class="stat-value" id="admin-stat-users">0</p>
+            <small class="muted-text">Platform accounts (FR-14)</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Total Transactions</span>
+            <p class="stat-value text-green" id="admin-stat-tx">0</p>
+            <small class="muted-text">Across all users</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Default Categories</span>
+            <p class="stat-value" id="admin-stat-cats">0</p>
+            <small class="muted-text">System-wide defaults</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Unread Alerts</span>
+            <p class="stat-value text-red" id="admin-stat-alerts">0</p>
+            <small class="muted-text">Active budget warnings</small>
+          </article>
+        </div>
+
+        <article class="panel spacer-top">
+          <div class="section-heading">
+            <h2 id="admin-user-title">Manage User Accounts (FR-02)</h2>
+            <span class="pill">Admin RBAC</span>
+          </div>
+          <form id="admin-user-form" class="admin-inline-form" novalidate>
+            <input id="admin-edit-uid" type="hidden">
+            <div>
+              <label class="field-label" for="admin-u-name">Full Name</label>
+              <input id="admin-u-name" type="text" placeholder="Full Name" required>
+            </div>
+            <div>
+              <label class="field-label" for="admin-u-email">Email</label>
+              <input id="admin-u-email" type="email" placeholder="user@financeflow.app" required>
+            </div>
+            <div>
+              <label class="field-label" for="admin-u-role">Role</label>
+              <select id="admin-u-role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="admin-u-pwd">Password (new)</label>
+              <input id="admin-u-pwd" type="password" placeholder="Min 6 chars">
+            </div>
+            <div class="admin-btn-group">
+              <button class="button button-primary" id="admin-u-submit" type="submit">Add User</button>
+              <button class="button button-secondary hidden" id="admin-u-cancel" type="button">Cancel</button>
+            </div>
+          </form>
+          <p class="form-error" id="admin-user-error" role="alert"></p>
+          <div class="table-wrap spacer-top">
+            <table class="admin-table">
+              <thead>
+                <tr><th>ID</th><th>Full Name</th><th>Email</th><th>Role</th><th style="text-align:right">Actions</th></tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel spacer-top">
+          <div class="section-heading">
+            <h2>Manage Default Categories (FR-02)</h2>
+            <span class="pill">Shared System Categories</span>
+          </div>
+          <form id="admin-cat-form" class="budget-form" novalidate>
+            <div>
+              <label class="field-label" for="admin-c-name">Category Name</label>
+              <input id="admin-c-name" type="text" maxlength="60" placeholder="e.g. Utilities" required>
+            </div>
+            <div>
+              <label class="field-label" for="admin-c-type">Type</label>
+              <select id="admin-c-type">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <button class="button button-primary" type="submit">Add Default</button>
+          </form>
+          <p class="form-error" id="admin-cat-error" role="alert"></p>
+          <div class="cat-grid" id="admin-cats-grid"></div>
+        </article>
+      </section>
+
       <footer class="page-footer">
         <span>Finance Flow · <code>CIS382_Fall2026_Group20_Project</code></span>
-        <span>Milestone 3 Foundation-First Architecture</span>
+        <span>Milestone 4 — Final Cloud Release (AWS EC2 + PostgreSQL + HTTPS)</span>
       </footer>
     </main>
   </div>

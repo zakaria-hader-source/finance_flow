@@ -133,3 +133,61 @@ def me():
         return jsonify({"authenticated": False, "user": None}), 401
 
     return jsonify({"authenticated": True, "user": _public_user(user)}), 200
+
+
+@auth_bp.route("/profile", methods=["PUT"])
+@login_required
+def update_profile():
+    """Update the logged-in user's full name, email, and phone (FR-12)."""
+    user_id = get_current_user_id()
+    body = request.get_json(silent=True) or {}
+    full_name = (body.get("full_name") or "").strip()
+    email = (body.get("email") or "").strip().lower()
+    phone = (body.get("phone") or "").strip()
+
+    if not full_name or len(full_name) > 100:
+        return jsonify({"error": "Full name is required (max 100 characters)."}), 400
+    if not email or "@" not in email or "." not in email.split("@")[-1]:
+        return jsonify({"error": "Please enter a valid email address."}), 400
+    if len(phone) > 30:
+        return jsonify({"error": "Phone number must be 30 characters or fewer."}), 400
+
+    duplicate = query_one(
+        "SELECT user_id FROM users WHERE LOWER(email) = %s AND user_id != %s",
+        (email, user_id),
+    )
+    if duplicate:
+        return jsonify({"error": "That email address is already in use by another account."}), 409
+
+    execute(
+        "UPDATE users SET full_name = %s, email = %s, phone = %s WHERE user_id = %s",
+        (full_name, email, phone, user_id),
+    )
+    updated = query_one(
+        "SELECT user_id, full_name, email, phone, role, created_at FROM users WHERE user_id = %s",
+        (user_id,),
+    )
+    return jsonify({"message": "Profile updated successfully.", "user": _public_user(updated)}), 200
+
+
+@auth_bp.route("/password", methods=["PUT"])
+@login_required
+def change_password():
+    """Verify current password and store a new hashed password (FR-12, NFR-02)."""
+    user_id = get_current_user_id()
+    body = request.get_json(silent=True) or {}
+    current_password = body.get("current_password") or ""
+    new_password = body.get("new_password") or ""
+
+    if not current_password or not new_password:
+        return jsonify({"error": "Current password and new password are required."}), 400
+    if len(new_password) < 6:
+        return jsonify({"error": "New password must be at least 6 characters long."}), 400
+
+    user = query_one("SELECT password_hash FROM users WHERE user_id = %s", (user_id,))
+    if not user or not check_password_hash(user["password_hash"], current_password):
+        return jsonify({"error": "Current password is incorrect."}), 401
+
+    new_hash = generate_password_hash(new_password, method="pbkdf2:sha256")
+    execute("UPDATE users SET password_hash = %s WHERE user_id = %s", (new_hash, user_id))
+    return jsonify({"message": "Password updated successfully."}), 200

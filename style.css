@@ -157,6 +157,14 @@ input, select {
 .badge-income { background: var(--green-soft); color: var(--green); }
 .badge-expense { background: var(--red-soft); color: var(--red); }
 .budget-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; max-width: 620px; }
+.admin-inline-form { display: grid; grid-template-columns: 1.2fr 1.3fr .8fr 1fr auto; gap: 10px; align-items: end; }
+.admin-btn-group { display: flex; gap: 6px; }
+.table-wrap { width: 100%; overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.admin-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.admin-table tr:last-child td { border-bottom: 0; }
+input:disabled { opacity: 0.65; cursor: not-allowed; }
 
 .page-footer { display: flex; justify-content: space-between; margin-top: 28px; color: var(--muted); font-size: 11px; }
 .toast {
@@ -169,6 +177,12 @@ input, select {
 @media (max-width: 900px) {
   .app-shell { flex-direction: column; }
   .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
-  .stats-grid, .two-col, .tx-layout, .budget-form, .form-row { grid-template-columns: 1fr; }
+  .stats-grid, .two-col, .tx-layout, .budget-form, .admin-inline-form, .form-row { grid-template-columns: 1fr; }
   .main-content { padding: 20px; }
+}
+@media print {
+  .sidebar, .topbar, .page-footer, .toast, #ob-filters button { display: none !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .main-content { max-width: 100% !important; padding: 0 !important; }
+  .panel, .stat-card { border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; }
 }

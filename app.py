@@ -20,6 +20,7 @@ from db import init_db, is_postgres
 from routes.auth import auth_bp
 from routes.transactions import transactions_bp
 from routes.budgets import budgets_bp
+from routes.admin import admin_bp
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -44,6 +45,7 @@ def create_app() -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(transactions_bp)
     app.register_blueprint(budgets_bp)
+    app.register_blueprint(admin_bp)
 
     @app.route("/api/health", methods=["GET"])
     def health():
@@ -51,7 +53,7 @@ def create_app() -> Flask:
             "status": "ok",
             "project": "CIS382_Fall2026_Group20_Project",
             "application": "Finance Flow",
-            "milestone": "Milestone 3",
+            "milestone": "Milestone 4 - Final Release",
             "database": "postgresql" if is_postgres() else "sqlite",
         }), 200
 

@@ -71,6 +71,7 @@
         <button type="submit" class="button button-primary">Apply Filters</button>
         <button type="reset" class="button button-secondary">Reset</button>
         <button type="button" class="button button-secondary" id="ob-csv">Export CSV</button>
+        <button type="button" class="button button-secondary" id="ob-pdf">Print / PDF</button>
       </form>
       <p id="ob-report-msg" role="status"></p>
       <div id="ob-report"></div>`;
@@ -78,6 +79,7 @@
     form.addEventListener("submit", (e) => { e.preventDefault(); loadReport(); });
     form.addEventListener("reset", () => setTimeout(loadReport, 0));
     $("ob-csv").addEventListener("click", exportCsv);
+    $("ob-pdf").addEventListener("click", () => window.print());
   }
 
   // ---------- budgets ----------

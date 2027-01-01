@@ -12,13 +12,15 @@
  */
 
 (function () {
-  const PROTECTED_PAGES = ["dashboard", "transactions", "categories", "budgets", "reports"];
+  const PROTECTED_PAGES = ["dashboard", "transactions", "categories", "budgets", "reports", "profile", "admin"];
   const PAGE_TITLES = {
     dashboard: "Dashboard",
     transactions: "Transactions",
     categories: "Categories",
     budgets: "Budgets",
     reports: "Reports & Search",
+    profile: "Profile & Security",
+    admin: "Admin Panel",
   };
   const THEME_KEY = "financeflow.theme.v1";
 
@@ -123,6 +125,9 @@
     $("user-name").textContent = currentUser.full_name;
     $("user-email").textContent = currentUser.email;
     $("user-avatar").textContent = (currentUser.full_name || "U").charAt(0).toUpperCase();
+    if ($("nav-admin-link")) {
+      $("nav-admin-link").classList.toggle("hidden", currentUser.role !== "admin");
+    }
     $("today-label").textContent = new Date().toLocaleDateString("en-US", {
       weekday: "long", month: "long", day: "numeric", year: "numeric",
     });
@@ -138,6 +143,10 @@
       return;
     }
     if (!PROTECTED_PAGES.includes(pageName)) pageName = "dashboard";
+    if (pageName === "admin" && currentUser.role !== "admin") {
+      showToast("Administrator access required.");
+      pageName = "dashboard";
+    }
 
     PROTECTED_PAGES.forEach((p) => {
       const section = $(`page-${p}`);
@@ -153,12 +162,15 @@
       history.replaceState(null, "", `#${pageName}`);
     }
 
-    // Notify Mohamad's and Omar's frontend modules when their views become active
+    // Notify Mohamad's, Omar's, and Admin/Profile modules when their views become active
     if (window.TransactionsModule && typeof window.TransactionsModule.onViewEnter === "function") {
       window.TransactionsModule.onViewEnter(pageName);
     }
     if (window.BudgetsModule && typeof window.BudgetsModule.onViewEnter === "function") {
       window.BudgetsModule.onViewEnter(pageName);
+    }
+    if (window.AdminProfileModule && typeof window.AdminProfileModule.onViewEnter === "function") {
+      window.AdminProfileModule.onViewEnter(pageName);
     }
   }
 
@@ -308,6 +320,14 @@
 
   window.FinanceAuth = {
     getUser: () => currentUser,
+    setUser: (user) => {
+      currentUser = user;
+      if (user) {
+        $("user-name").textContent = user.full_name;
+        $("user-email").textContent = user.email;
+        $("user-avatar").textContent = (user.full_name || "U").charAt(0).toUpperCase();
+      }
+    },
     apiFetch,
     navigateTo: showProtectedPage,
     showToast,
