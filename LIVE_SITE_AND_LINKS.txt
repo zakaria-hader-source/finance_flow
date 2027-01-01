@@ -1,0 +1,24 @@
+====================================================================
+CIS382 Cloud Computing — Fall 2026-2027 | Group #20
+Project & Solution Name: CIS382_Fall2026_Group20_Project
+Application Name: Finance Flow (Cloud Accounting & Expense Tracking)
+====================================================================
+
+LIVE CLOUD WEBSITE (AWS EC2 + HTTPS + PostgreSQL):
+https://financeflow.52-57-171-5.sslip.io
+
+LIVE API HEALTH CHECK:
+https://financeflow.52-57-171-5.sslip.io/api/health
+
+GITHUB REPOSITORY:
+https://github.com/zakaria-hader-source/finance_flow
+
+ADMIN DEMO ACCOUNT (for RBAC Admin Panel):
+Email:    admin@financeflow.app
+Password: admin1234
+
+TEAM MEMBERS (Group #20):
+- Zakaria Khaled Mohammad Hader (Team Leader) — 2022802011
+- Mohamad Saif-Aldeen Mohamad Issa            — 2023902081
+- Omar Mohamad-Ali Jameel Al-Jmal             — 2023902032
+====================================================================
